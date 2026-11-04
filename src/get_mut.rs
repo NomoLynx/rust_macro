@@ -9,9 +9,16 @@ use crate::utils::*;
 
 pub (crate) fn expand(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
-    let name = input.ident;
+    let DeriveInput {
+        ident: name,
+        generics,
+        data,
+        ..
+    } = input;
+    let (impl_generics, ty_generics, where_clause) =
+        generics.split_for_impl();
 
-    let fields = match input.data {
+    let fields = match data {
         Data::Struct(s) => s.fields,
         _ => return quote! {
             compile_error!("GetMut can only be derived for structs");
@@ -35,7 +42,7 @@ pub (crate) fn expand(input: TokenStream) -> TokenStream {
     });
 
     quote! {
-        impl #name {
+        impl #impl_generics #name #ty_generics #where_clause {
             #(#methods)*
         }
     }
