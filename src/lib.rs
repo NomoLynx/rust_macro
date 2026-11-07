@@ -39,6 +39,11 @@ mod ini_file_macro;
 pub(crate) mod utils;
 
 /// Attribute macro to include and parse an INI file at compile time
+/// # Arguments
+/// * `input` - TokenStream representing the path to the INI file.
+/// 
+/// # Returns
+/// TokenStream containing the parsed INI file as a hash map.
 #[proc_macro]
 pub fn ini2hash(input: TokenStream) -> TokenStream {
     ini_file_macro::ini_file_impl(input)
