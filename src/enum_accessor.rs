@@ -6,11 +6,18 @@ use crate::utils::*;
 
 pub fn enum_accessors(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
-    let enum_name = &input.ident;
+    let DeriveInput {
+        ident: enum_name,
+        generics,
+        data,
+        ..
+    } = input;
+    let (impl_generics, ty_generics, where_clause) =
+        generics.split_for_impl();
 
-    let Data::Enum(data_enum) = input.data else {
+    let Data::Enum(data_enum) = data else {
         return syn::Error::new_spanned(
-            enum_name,
+            &enum_name,
             "EnumAccessors can only be used on enums",
         )
         .to_compile_error()
@@ -38,7 +45,7 @@ pub fn enum_accessors(input: TokenStream) -> TokenStream {
                 methods.push(quote! {
                     pub fn #method(&self) -> Option<#ret> {
                         match self {
-                            #enum_name::#vname( #( #bindings ),* ) => {
+                            Self::#vname( #( #bindings ),* ) => {
                                 Some(( #( #bindings ),* ))
                             }
                             _ => None,
@@ -53,7 +60,7 @@ pub fn enum_accessors(input: TokenStream) -> TokenStream {
                 methods.push(quote! {
                     pub fn #method(&mut self) -> Option<#ret> {
                         match self {
-                            #enum_name::#vname( #( #bindings ),* ) => {
+                            Self::#vname( #( #bindings ),* ) => {
                                 Some(( #( #bindings ),* ))
                             }
                             _ => None,
@@ -68,7 +75,7 @@ pub fn enum_accessors(input: TokenStream) -> TokenStream {
     }
 
     quote! {
-        impl #enum_name {
+        impl #impl_generics #enum_name #ty_generics #where_clause {
             #( #methods )*
         }
     }
