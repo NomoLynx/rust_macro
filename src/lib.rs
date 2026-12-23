@@ -84,3 +84,41 @@ mod rerun_if_change;
 pub fn rerun_if_changed(input: TokenStream) -> TokenStream {
     rerun_if_change::rerun_if_changed(input).into()
 }
+
+mod error_derive;
+
+/// Generate `Display`, `Error`, and optional `From` implementations.
+///
+/// Use through `#[derive(Error)]`, not by calling this function directly.
+/// Derive or implement `Debug` separately.
+///
+/// # Example
+///
+/// ```
+/// use color_error_derive::Error;
+/// use std::{error::Error as _, io};
+///
+/// #[derive(Debug, Error)]
+/// enum AppError {
+/// #[error("I/O failed: {0}")]
+/// Io(#[from] io::Error),
+/// #[error("invalid value for {field}: {value:?}")]
+/// Invalid { field: String, value: String },
+/// }
+///
+/// fn read_config(path: &str) -> Result<String, AppError> {
+/// // #[from] generates the conversion used by ?.
+/// Ok(std::fs::read_to_string(path)?)
+/// }
+///
+/// let error = AppError::from(io::Error::new(io::ErrorKind::Other, "disk unavailable"));
+/// assert_eq!(error.to_string(), "I/O failed:disk unavailable");
+/// assert!(error.source().unwrap().is::<io::Error>());
+///
+/// let error = AppError::Invalid { field: "port".into(), value: "abc".into() };
+/// assert_eq!(error.to_string(), "invalid value for port: \"abc\"");
+/// ```
+#[proc_macro_derive(Error, attributes(error, source, from))]
+pub fn derive_error(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
+    error_derive::derive_error(input)
+}
