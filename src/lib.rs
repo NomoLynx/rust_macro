@@ -95,7 +95,7 @@ mod error_derive;
 /// # Example
 ///
 /// ```
-/// use color_error_derive::Error;
+/// use rust_macro::Error;
 /// use std::{error::Error as _, io};
 ///
 /// #[derive(Debug, Error)]
@@ -112,7 +112,7 @@ mod error_derive;
 /// }
 ///
 /// let error = AppError::from(io::Error::new(io::ErrorKind::Other, "disk unavailable"));
-/// assert_eq!(error.to_string(), "I/O failed:disk unavailable");
+/// assert_eq!(error.to_string(), "I/O failed: disk unavailable");
 /// assert!(error.source().unwrap().is::<io::Error>());
 ///
 /// let error = AppError::Invalid { field: "port".into(), value: "abc".into() };
