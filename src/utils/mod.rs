@@ -87,6 +87,7 @@ pub fn option_t_to_option_ref_t(ty: &Type) -> Option<Type> {
 
     // Build &T
     let ref_inner = Type::Reference(TypeReference {
+        attrs: Vec::new(),
         and_token: Default::default(),
         lifetime: None,
         mutability: None,
@@ -135,6 +136,7 @@ pub fn option_t_to_option_mut_ref_t(ty: &Type) -> Option<Type> {
 
     // Build &mut T
     let mut_ref_inner = Type::Reference(TypeReference {
+        attrs: Vec::new(),
         and_token: Default::default(),
         lifetime: None,
         mutability: Some(Default::default()),
@@ -184,7 +186,7 @@ fn convert_type_mut(ty: &Type) -> (Option<Type>, Option<proc_macro2::TokenStream
 /// Check if a type is a primitive scalar type (e.g., i32, f64, bool, char).
 pub fn is_primitive_scalar(ty: &Type) -> bool {
     match ty {
-        Type::Path(TypePath { qself: None, path }) => {
+        Type::Path(TypePath { qself: None, path, .. }) => {
             if path.segments.len() != 1 {
                 return false;
             }
