@@ -85,14 +85,9 @@ pub fn option_t_to_option_ref_t(ty: &Type) -> Option<Type> {
         return None;
     };
 
-    // Build &T
-    let ref_inner = Type::Reference(TypeReference {
-        attrs: Vec::new(),
-        and_token: Default::default(),
-        lifetime: None,
-        mutability: None,
-        elem: Box::new(inner_ty.clone()),
-    });
+    // Parse only the reference shell so the inner type and its spans stay intact.
+    let mut ref_inner: TypeReference = syn::parse_quote!(&());
+    ref_inner.elem = Box::new(inner_ty.clone());
 
     // Rebuild Option<&T>
     let mut new_tp = tp.clone();
@@ -104,7 +99,7 @@ pub fn option_t_to_option_ref_t(ty: &Type) -> Option<Type> {
             lt_token: Default::default(),
             args: {
                 let mut p = Punctuated::<GenericArgument, Comma>::new();
-                p.push(GenericArgument::Type(ref_inner));
+                p.push(GenericArgument::Type(Type::Reference(ref_inner)));
                 p
             },
             gt_token: Default::default(),
@@ -134,14 +129,8 @@ pub fn option_t_to_option_mut_ref_t(ty: &Type) -> Option<Type> {
         return None;
     };
 
-    // Build &mut T
-    let mut_ref_inner = Type::Reference(TypeReference {
-        attrs: Vec::new(),
-        and_token: Default::default(),
-        lifetime: None,
-        mutability: Some(Default::default()),
-        elem: Box::new(inner_ty.clone()),
-    });
+    let mut mut_ref_inner: TypeReference = syn::parse_quote!(&mut ());
+    mut_ref_inner.elem = Box::new(inner_ty.clone());
 
     // Rebuild Option<&mut T>
     let mut new_tp = tp.clone();
@@ -153,7 +142,7 @@ pub fn option_t_to_option_mut_ref_t(ty: &Type) -> Option<Type> {
             lt_token: Default::default(),
             args: {
                 let mut p = Punctuated::<GenericArgument, Comma>::new();
-                p.push(GenericArgument::Type(mut_ref_inner));
+                p.push(GenericArgument::Type(Type::Reference(mut_ref_inner)));
                 p
             },
             gt_token: Default::default(),
