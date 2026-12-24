@@ -751,8 +751,7 @@ mod tests {
                     B(#[from] E),
                 }
             ),
-            "duplicate #
-[from] source type",
+            "duplicate #[from] source type",
         );
     }
 
